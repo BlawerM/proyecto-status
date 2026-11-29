@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL ?? "";
+
 async function leerError(res, mensajePorDefecto) {
     try {
         const data = await res.json();
@@ -22,7 +24,7 @@ export function useCrud(url) {
                 setLoading(true);
                 setError(null);
 
-                const res = await fetch(url, { signal: control.signal });
+                const res = await fetch(`${API_URL}${url}`, { signal: control.signal });
 
                 if (!res.ok) {
                     throw new Error(await leerError(res, `Error al cargar ${url} (${res.status})`));
@@ -46,7 +48,7 @@ export function useCrud(url) {
     const create = async (newItem) => {
         try {
             setError(null);
-            const res = await fetch(url, {
+            const res = await fetch(`${API_URL}${url}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(newItem),
@@ -69,7 +71,7 @@ export function useCrud(url) {
         try {
             setError(null);
             const baseUrl = url.split("?")[0];
-            const res = await fetch(`${baseUrl}/${id}`, {
+            const res = await fetch(`${API_URL}${baseUrl}/${id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(dataToUpdate),
@@ -92,7 +94,7 @@ export function useCrud(url) {
         try {
             setError(null);
             const baseUrl = url.split("?")[0];
-            const res = await fetch(`${baseUrl}/${id}`, { method: "DELETE" });
+            const res = await fetch(`${API_URL}${baseUrl}/${id}`, { method: "DELETE" });
             // Si salió bien no se lee el cuerpo: el backend responde 204 sin contenido.
             if (!res.ok) {
                 throw new Error(await leerError(res, "Error al eliminar la tarea"));
