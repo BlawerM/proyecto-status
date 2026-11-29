@@ -5,7 +5,7 @@ import {Alert, Button, MenuItem, Paper, Stack, TextField, Typography} from '@mui
 const STATUS_OPTIONS = [
     {value: 'in process', label: 'En proceso'},
     {value: 'complete', label: 'Completada'},
-    {value: 'incomeplete', label: 'Incompleta/eliminada'}
+    {value: 'incomplete', label: 'Incompleta/eliminada'}
 ]
 
 export default function CreateTask({onCreate}){
