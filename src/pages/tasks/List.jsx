@@ -1,36 +1,43 @@
 import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography} from "@mui/material";
+import {
+    Alert,
+    Box,
+    Button,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
+    Fab,
+    Grid,
+    Typography,
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 
-const STATUS_CHIP_PROPS = {
-    "in process": {
-        label: "En progreso",
-        bgcolor: "#D4AF37",
-        textColor: "#121212", // Texto oscuro para alto contraste sobre dorado
-    },
-    "complete": {
-        label: "Completada",
-        bgcolor: "#0B3B24",
-        textColor: "#FFFFFF", // Texto blanco sobre verde oscuro
-    },
-    "incomplete": {
-        label: "Incompleta",
-        bgcolor: "#58111A",
-        textColor: "#FFFFFF", // Texto blanco sobre vinotinto
-    },
-};
+import TaskCard from "../../components/TaskCard";
+
+const FAB_SIZE = 56;
+const FAB_OFFSET = 24;
 
 export default function TaskList({ items, loading, error, onUpdate, onDelete }) {
     const [taskToDelete, setTaskToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [updatingId, setUpdatingId] = useState(null);
 
-    if (loading) return <CircularProgress />;
+    if (loading) {
+        return (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
     if (error) {
-        return <Alert severity="error">Las tareas no pudieron cargarse: {error}</Alert>;
+        return <Alert severity="error">Las actividades no pudieron cargarse: {error}</Alert>;
     }
 
-    async function handleToggleStatus(task) {
+    async function handleToggleComplete(task) {
         const taskId = String(task.id || task._id);
         const nextStatus = task.status === "complete" ? "in process" : "complete";
 
@@ -38,7 +45,7 @@ export default function TaskList({ items, loading, error, onUpdate, onDelete }) 
             setUpdatingId(taskId);
             await onUpdate(taskId, { status: nextStatus });
         } catch {
-            // El error se captura en `error` de useCrud
+            // useCrud ya guarda el error en `error`; aquí solo se libera el botón.
         } finally {
             setUpdatingId(null);
         }
@@ -58,136 +65,55 @@ export default function TaskList({ items, loading, error, onUpdate, onDelete }) 
     }
 
     return (
-        <Box>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-                <Typography
-                    variant="h4"
-                    color="primary"
-                    sx={{
-                        border: "1px solid",
-                        borderColor: "primary.main",
-                        borderRadius: 1,
-                        px: 2,
-                        py: 0.5,
-                        display: "inline-block",
-                    }}
-                >
-                    Tareas
-                </Typography>
-
-                <Button variant="contained" component={RouterLink} to="/tasks/create">
-                    Nueva Tarea
-                </Button>
-            </Box>
+        // El Fab es fijo: se reserva su alto más un margen para que no tape la última fila.
+        <Box sx={{ pb: `${FAB_SIZE + FAB_OFFSET * 2}px` }}>
+            <Typography variant="h4" component="h1" sx={{ mb: 3 }}>
+                Actividades
+            </Typography>
 
             {items.length === 0 ? (
-                <Alert severity="info">Todavía no tienes ninguna tarea creada.</Alert>
+                <Alert severity="info">Todavía no tienes actividades. Crea la primera con el botón +.</Alert>
             ) : (
-                <TableContainer component={Paper}>
-                    <Table>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell padding="checkbox"></TableCell>
-                                <TableCell>Tareas</TableCell>
-                                <TableCell>Descripción</TableCell>
-                                <TableCell>Incentivo</TableCell>
-                                <TableCell>Estado</TableCell>
-                                <TableCell align="right">Acciones</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {items.map((task) => {
-                                const taskId = String(task.id || task._id);
-                                const isCompleted = task.status === "complete";
-                                const isUpdating = updatingId === taskId;
-
-                                // 2. Aquí obtienes el label y los colores personalizados para el estado de esta tarea
-                                const statusConfig = STATUS_CHIP_PROPS[task.status] || {
-                                    label: task.status,
-                                    bgcolor: "#424242",
-                                    textColor: "#FFFFFF",
-                                };
-
-                                return (
-                                    <TableRow key={taskId}>
-                                        <TableCell padding="checkbox">
-                                            <Checkbox
-                                                checked={isCompleted}
-                                                disabled={isUpdating}
-                                                color="success"
-                                                onChange={() => handleToggleStatus(task)}
-                                                inputProps={{ "aria-label": `Mark ${task.title} as complete` }}
-                                            />
-                                        </TableCell>
-                                        <TableCell
-                                            sx={{
-                                                textDecoration: isCompleted ? "line-through" : "none",
-                                                color: isCompleted ? "text.secondary" : "text.primary",
-                                            }}
-                                        >
-                                            {task.title}
-                                        </TableCell>
-                                        <TableCell>{task.desc}</TableCell>
-                                        <TableCell>{task.incentive}</TableCell>
-
-                                        {/* 3. Aquí aplicas statusConfig en el Chip */}
-                                        <TableCell>
-                                            <Chip
-                                                size="small"
-                                                label={statusConfig.label}
-                                                sx={{
-                                                    bgcolor: statusConfig.bgcolor,
-                                                    color: statusConfig.textColor,
-                                                    fontWeight: 600,
-                                                }}
-                                            />
-                                        </TableCell>
-
-                                        <TableCell align="right">
-                                            <Button
-                                                size="small"
-                                                component={RouterLink}
-                                                to={`/tasks/edit/${taskId}`}
-                                            >
-                                                Editar
-                                            </Button>
-                                            <Button
-                                                size="small"
-                                                color="error"
-                                                onClick={() => setTaskToDelete(task)}
-                                            >
-                                                Borrar
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                );
-                            })}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
+                <Grid container spacing={2}>
+                    {items.map((task) => {
+                        const taskId = String(task.id || task._id);
+                        return (
+                            <Grid key={taskId} size={{ xs: 12, sm: 6, md: 4 }}>
+                                <TaskCard
+                                    task={task}
+                                    updating={updatingId === taskId}
+                                    onToggleComplete={handleToggleComplete}
+                                    onDelete={setTaskToDelete}
+                                />
+                            </Grid>
+                        );
+                    })}
+                </Grid>
             )}
 
-            <Dialog
-                open={Boolean(taskToDelete)}
-                onClose={() => !deleting && setTaskToDelete(null)}
+            <Fab
+                color="primary"
+                aria-label="Nueva actividad"
+                component={RouterLink}
+                to="/tasks/create"
+                sx={{ position: "fixed", right: FAB_OFFSET, bottom: FAB_OFFSET }}
             >
-                <DialogTitle>¿Eliminar tarea?</DialogTitle>
+                <AddIcon />
+            </Fab>
+
+            <Dialog open={Boolean(taskToDelete)} onClose={() => !deleting && setTaskToDelete(null)}>
+                <DialogTitle>¿Eliminar actividad?</DialogTitle>
                 <DialogContent>
                     <DialogContentText>
                         Vas a eliminar "{taskToDelete?.title}". Esta acción no se puede deshacer.
                     </DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setTaskToDelete(null)} disabled={deleting}>
+                    <Button onClick={() => setTaskToDelete(null)} disabled={deleting} sx={{ color: "neutral.main" }}>
                         Cancelar
                     </Button>
-                    <Button
-                        color="error"
-                        variant="contained"
-                        disabled={deleting}
-                        onClick={handleConfirmDelete}
-                    >
-                        {deleting ? "Deleting..." : "Borrar"}
+                    <Button color="error" variant="contained" disabled={deleting} onClick={handleConfirmDelete}>
+                        {deleting ? "Eliminando…" : "Eliminar"}
                     </Button>
                 </DialogActions>
             </Dialog>
