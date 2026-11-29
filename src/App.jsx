@@ -12,13 +12,13 @@ import CreateTask from "./pages/tasks/Create";
 import EditTask from "./pages/tasks/Edit";
 
 export default function App() {
-    // Conectado directamente al endpoint de Express mediante el proxy de Vite
+    // URL relativa: en desarrollo el proxy de Vite la redirige al backend en el puerto 3000.
     const tasks = useCrud("/tasks");
 
     return (
         <Routes>
             <Route element={<Layout />}>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<Home items={tasks.items} loading={tasks.loading} error={tasks.error} />} />
                 <Route path="about" element={<About />} />
 
                 <Route path="tasks">
@@ -29,38 +29,17 @@ export default function App() {
                                 items={tasks.items}
                                 loading={tasks.loading}
                                 error={tasks.error}
+                                onUpdate={tasks.update}
                                 onDelete={tasks.remove}
                             />
                         }
                     />
-                    <Route
-                        path="create"
-                        element={<CreateTask onCreate={tasks.create} />}
-                    />
+                    <Route path="create" element={<CreateTask onCreate={tasks.create} />} />
                     <Route
                         path="edit/:id"
-                        element={
-                            <EditTask
-                                items={tasks.items}
-                                loading={tasks.loading}
-                                onUpdate={tasks.update}
-                            />
-                        }
+                        element={<EditTask items={tasks.items} loading={tasks.loading} onUpdate={tasks.update} />}
                     />
                 </Route>
-
-                <Route
-                    index
-                    element={
-                        <TasksList
-                            items={tasks.items}
-                            loading={tasks.loading}
-                            error={tasks.error}
-                            onUpdate={tasks.update}
-                            onDelete={tasks.remove}
-                        />
-                    }
-                />
 
                 <Route path="*" element={<NotFound />} />
             </Route>
