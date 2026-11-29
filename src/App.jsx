@@ -12,8 +12,13 @@ import CreateTask from "./pages/tasks/Create";
 import EditTask from "./pages/tasks/Edit";
 
 export default function App() {
-    // Conectado directamente al endpoint de Express mediante el proxy de Vite
-    const tasks = useCrud("/tasks");
+    const apiUrl = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+    const tasksUrl = import.meta.env.DEV
+        ? "/tasks"
+        : apiUrl
+            ? `${apiUrl}${apiUrl.endsWith("/tasks") ? "" : "/tasks"}`
+            : "/tasks";
+    const tasks = useCrud(tasksUrl);
 
     return (
         <Routes>

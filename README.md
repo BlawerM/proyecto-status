@@ -1,5 +1,23 @@
 # React + Vite
 
+## Conexión con la API
+
+En desarrollo, las peticiones usan el proxy de Vite hacia `http://localhost:3000`. El proxy toma su destino de `VITE_API_URL`; si no está definida, usa `http://localhost:3000`.
+
+Ejemplo local:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+En Vercel, agrega `VITE_API_URL` en **Settings → Environment Variables** con la URL pública base del backend, sin terminar en `/tasks`. Por ejemplo:
+
+```text
+https://mi-backend.vercel.app
+```
+
+El proyecto añadirá automáticamente `/tasks` a esta URL. También puede configurarse directamente con la URL completa que termine en `/tasks`. El backend debe permitir CORS desde el dominio de Vercel.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
